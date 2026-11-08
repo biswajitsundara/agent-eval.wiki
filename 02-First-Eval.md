@@ -5,26 +5,48 @@
 from deepeval import assert_test
 from deepeval.test_case import LLMTestCase
 from deepeval.metrics import AnswerRelevancyMetric
+from deepeval import evaluate
+from deepeval.evaluate import CacheConfig
 
-def test_answer_relevancy():
-    test_case = LLMTestCase(
-        input="What is your refund policy?",
-        actual_output="You can return any item within 30 days for a full refund.",
+
+def test_answer_relevancy_metric():
+    testcase = LLMTestCase(
+        input="What is the capital of France?",
+        actual_output="The capital of France is Paris."
     )
-    metric = AnswerRelevancyMetric(threshold=0.7, include_reason=True)
-    assert_test(test_case, [metric])
+    metric = AnswerRelevancyMetric(model= "gpt-4o-mini", threshold=0.7, include_reason=True)
+    # assert_test(testcase, metric)
+
+    evaluate(test_cases=[testcase], metrics=[metric], cache_config=CacheConfig(write_cache=False))
+
+
+if __name__ == "__main__":
+    test_answer_relevancy_metric()
 ```
 
 ## 2. Run the code
-Run it like a pytest suite:
+Run the test
 
 ```bash
-deepeval test run test_quickstart.py
+uv run first_test.py
 ```
 
-Or run without pytest:
+Output
+```text
+You're running DeepEval's latest Answer Relevancy Metric! (using gpt-4o-mini, strict=False, async_mode=True)...
 
-```python
-from deepeval import evaluate
-evaluate(test_cases=[test_case], metrics=[AnswerRelevancyMetric(threshold=0.7)])
+╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ 🚀 DeepEval Evaluation Results                                                                                                                 │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ✅ test_case_0 (Passed 1 metrics)                                                                                                              │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Aggregate Metrics                                                                                                                              │
+│                                                                                                                                                │
+│  Metric                             ┃ Average Score                ┃ Pass Rate                                                  ┃ Total        │
+│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━ │
+│  Answer Relevancy                   │ 1.00                         │ 100.00% | passed=1 | failed=0                              │ 1            │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
 ```
