@@ -108,3 +108,13 @@ faithfulnessMetric = FaithfulnessMetric(threshold=0.7, model="gpt-4o-mini")
 for golden in dataset.evals_iterator(metrics=[precisionMetric, faithfulnessMetric]):
     rag_support_agent(golden.input)
 ```
+
+## 5. Full RAG metric picture
+
+Metric | Component | Checks
+-- | -- | --
+Contextual Precision | Retriever | Relevant chunks ranked first?
+Contextual Recall | Retriever | Needed info retrieved?
+Contextual Relevancy | Retriever | How much retrieved context is relevant?
+Answer Relevancy | Generator | Does the answer address the question?
+Faithfulness | Generator | Is the answer grounded in the retrieved context?
