@@ -93,3 +93,4 @@ answerRelevancyMetric = AnswerRelevancyMetric(threshold=0.7, model="gpt-4o-mini"
 for golden in dataset.evals_iterator(metrics=[precisionMetric, answerRelevancyMetric]):
     rag_support_agent(golden.input)
 ```
+- We can create custom metric using GEvals for RAG traces also.
