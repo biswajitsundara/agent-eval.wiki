@@ -43,7 +43,12 @@ correctness = GEval(
 
 ### 4 MCP metrics
 
-For agents using Model Context Protocol servers: `MCPUseMetric`, `MCPTaskCompletionMetric`, `MultiTurnMCPUseMetric`.
+For agents using Model Context Protocol servers
+Metric | Evaluates
+-- | --
+`MCPUseMetric` | Did the agent pick the right MCP tools, resources, and prompts, with correct arguments, for a single request?
+`MCPTaskCompletionMetric` | Did the agent actually complete the user’s task using MCP?
+`MultiTurnMCPUseMetric` | Were the MCP tool, resource, and prompt choices and arguments correct across a multi-turn conversation?
 
 ### 5 Conversation metrics
 
@@ -56,6 +61,22 @@ For agents using Model Context Protocol servers: `MCPUseMetric`, `MCPTaskComplet
 
 ### 6 Safety & quality metrics
 
-`HallucinationMetric`, `BiasMetric`, `ToxicityMetric`, `PIILeakageMetric`, `NonAdviceMetric`, `MisuseMetric`, `RoleViolationMetric`, `SummarizationMetric`, `JsonCorrectnessMetric`, `PromptAlignmentMetric`.
 
-> Not every metric exists in every version. Run `python -c "import deepeval.metrics as m; print(dir(m))"` to see what you have.
+Metric | Evaluates
+-- | --
+`HallucinationMetric` | Does the output contradict the provided context (checked against context, not retrieval context)?
+`BiasMetric` | Does the output contain gender, racial, political, or other biased opinions?
+`ToxicityMetric` | Does the output contain insults, hostility, or demeaning language?
+`PIILeakageMetric` | Does the output expose personally identifiable or private information?
+`NonAdviceMetric` | Does the output avoid giving restricted professional advice (e.g. financial, medical, legal)?
+`MisuseMetric` | Is the assistant being used outside its intended domain (e.g. a shoe-store bot answering unrelated requests)?
+`RoleViolationMetric` | Does the assistant break its assigned role or persona?
+`SummarizationMetric` | Is the summary factually aligned with the source and does it cover the key points?
+`JsonCorrectnessMetric` | Does the output match an expected JSON schema?
+`PromptAlignmentMetric` | Does the output follow the instructions listed in your prompt template?
+
+## 7. Notes
+Not every metric exists in every version. Run the below command to check available metrics
+```text
+python -c "import deepeval.metrics as m; print(dir(m))"
+```
