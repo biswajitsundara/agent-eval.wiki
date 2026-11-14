@@ -75,7 +75,7 @@ Metric | Evaluates
 `JsonCorrectnessMetric` | Does the output match an expected JSON schema?
 `PromptAlignmentMetric` | Does the output follow the instructions listed in your prompt template?
 
-## 7. Notes
+### 7. Notes
 Not every metric exists in every version. Run the below command to check available metrics
 ```text
 python -c "import deepeval.metrics as m; print(dir(m))"
