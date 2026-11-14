@@ -111,3 +111,78 @@ for tc in test_cases[:3]:
 metric = AnswerRelevancyMetric(threshold=0.7, include_reason=True)
 evaluate(test_cases, [metric])
 ```
+## 6. Synthesizer config
+* We can pass configuration objects to the Synthesizer to control how goldens are generated: `StylingConfig` (scenario, task, input and output format), `FiltrationConfig` (quality filtering), and `EvolutionConfig` (question complexity).
+* Here we use `generate_goldens_from_scratch`, so there are no source documents. The LLM generates inputs and expected outputs from the styling description and its own general knowledge.
+* This is useful for quickly testing general chat behavior, such as tone, relevancy, safety, and bias, when you don’t have documents or real queries yet. Because the expected outputs aren’t grounded in your real data, it’s not suited for checking factual correctness against your own content.
+```python
+from dotenv import load_dotenv
+from deepeval.synthesizer import Synthesizer, Evolution
+from deepeval.synthesizer.config import (
+    FiltrationConfig,
+    EvolutionConfig,
+    StylingConfig,
+)
+
+load_dotenv()
+
+# Quality filter: drop weak synthetic inputs
+filtration_config = FiltrationConfig(
+    synthetic_input_quality_threshold=0.6,   # 0 to 1, higher = stricter
+    max_quality_retries=3,                   # retries before giving up on an input
+)
+
+# Evolution: make questions harder
+evolution_config = EvolutionConfig(
+    num_evolutions=2,                        # how many times each input is rewritten
+    evolutions={
+        Evolution.REASONING: 0.4,
+        Evolution.COMPARATIVE: 0.3,
+        Evolution.CONCRETIZING: 0.3,         # weights should sum to 1
+    },
+)
+
+# Styling: steer the persona, task, and format
+styling_config = StylingConfig(
+    scenario="Customers chatting with a shoe store's support assistant.",
+    task="Answer questions about returns, shipping, sizing, and orders.",
+    input_format="Short, natural questions typed into a chat box.",
+    expected_output_format="A concise answer in 1 to 3 sentences.",
+)
+
+synthesizer = Synthesizer(
+    filtration_config=filtration_config,
+    evolution_config=evolution_config,
+    styling_config=styling_config,
+)
+
+goldens = synthesizer.generate_goldens_from_scratch(num_goldens=5)
+
+for g in goldens:
+    print("INPUT:   ", g.input)
+    print("EXPECTED:", g.expected_output)
+    print("-" * 40)
+```
+## 7. ContextConstructionConfig
+- This one controls how `generate_goldens_from_docs` chunks your file and groups chunks into contexts. 
+- It needs the chromadb and LangChain packages.
+```python
+from deepeval.synthesizer.config import ContextConstructionConfig
+
+context_config = ContextConstructionConfig(
+    chunk_size=500,                  # characters or tokens per chunk, depending on version
+    chunk_overlap=50,                # overlap between neighboring chunks
+    max_contexts_per_document=3,     # cap on contexts built from each file
+    max_context_length=3,            # chunks combined into one context
+)
+
+goldens = synthesizer.generate_goldens_from_docs(
+    document_paths=["faq.txt"],
+    context_construction_config=context_config,
+)
+```
+## 8. Config Best Practices
+* Start small. With num_goldens=5 you can see the effect of each setting quickly and cheaply.
+* Change one config at a time. Otherwise you can’t tell which setting caused a difference in the output.
+* Evolution costs more. Each evolution is another LLM call per golden, so num_evolutions=2 roughly doubles that part of the cost.
+* Filtration can reduce the count. If the quality threshold is high, you may get fewer goldens than you requested.
