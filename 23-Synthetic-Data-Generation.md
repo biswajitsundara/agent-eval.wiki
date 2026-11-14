@@ -20,6 +20,7 @@ from deepeval.synthesizer import Synthesizer
 from dotenv import load_dotenv
 load_dotenv()  
 
+# we can specify the model also Synthesizer(model="gpt-4o-mini")
 synthesizer = Synthesizer()
 
 goldens = synthesizer.generate_goldens_from_docs(
